@@ -91,6 +91,8 @@ final class TestKernel extends Kernel
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
+        // Like an app's config/routes.yaml - must not pick up the bundle's pages.
+        $routes->import('routing.controllers');
         $routes->import('@StijnhauForumBundle/config/routes.php')->prefix('/forum', false);
         $routes->import('@StijnhauForumBundle/config/routes_admin.php')->prefix('/admin/forum', false);
     }

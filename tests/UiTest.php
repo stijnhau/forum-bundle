@@ -89,6 +89,16 @@ final class UiTest extends ForumTestCase
         self::assertSelectorNotExists('.forum-admin-categories');
     }
 
+    public function testThePagesAreOnlyRoutedWhereTheAppImportsThem(): void
+    {
+        $paths = array_map(static fn ($route) => $route->getPath(), iterator_to_array($this->service('router')->getRouteCollection()));
+
+        self::assertContains('/forum', $paths);
+        self::assertContains('/admin/forum', $paths);
+        self::assertNotContains('/', $paths);
+        self::assertNotContains('/topic/{id}', $paths);
+    }
+
     public function testAnonymousVisitorsAreDenied(): void
     {
         $this->client()->request('GET', '/forum');

@@ -21,6 +21,7 @@ use Stijnhau\ForumBundle\Service\CategoryAdmin;
 use Stijnhau\ForumBundle\Service\ContentPolicy;
 use Stijnhau\ForumBundle\Service\Forum;
 use Stijnhau\ForumBundle\Service\RichTextSanitizer;
+use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -154,15 +155,21 @@ final class StijnhauForumBundle extends AbstractBundle
             ]);
 
         if ($config['ui']['enabled']) {
-            $services->set(ForumController::class)
-                ->autowire()
-                ->autoconfigure()
-                ->tag('controller.service_arguments');
-            $services->set(AdminCategoryController::class)
-                ->autowire()
-                ->autoconfigure()
-                ->arg('$adminRole', $config['ui']['admin_role'])
-                ->tag('controller.service_arguments');
+            // Not autoconfigured on purpose: autoconfiguring a #[Route]
+            // class tags it `routing.controller`, which makes an app's
+            // `routing.controllers` import pick the pages up again -
+            // unprefixed, on top of the app's own routes. They're only
+            // routed where the app imports config/routes*.php.
+            foreach ([ForumController::class, AdminCategoryController::class] as $controller) {
+                $definition = $services->set($controller)
+                    ->autowire()
+                    ->tag('controller.service_arguments')
+                    ->tag('container.service_subscriber')
+                    ->call('setContainer', [service(PsrContainerInterface::class)]);
+                if (AdminCategoryController::class === $controller) {
+                    $definition->arg('$adminRole', $config['ui']['admin_role']);
+                }
+            }
         }
     }
 }
