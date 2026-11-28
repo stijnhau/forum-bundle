@@ -1,0 +1,28 @@
+{% extends '@StijnhauForum/forum/layout.html.twig' %}
+{% trans_default_domain 'stijnhau_forum' %}
+
+{% block forum %}
+    <div class="page-head">
+        <h1>{{ 'forum.title'|trans }}</h1>
+    </div>
+    {% if categories is empty %}
+        <p class="empty">{{ 'forum.no_categories'|trans }}</p>
+    {% else %}
+        <section class="card">
+            <table class="forum-categories">
+                <thead><tr><th>{{ 'forum.category'|trans }}</th><th class="num">{{ 'forum.topics'|trans }}</th></tr></thead>
+                <tbody>
+                {% for summary in categories %}
+                    <tr data-forum-category="{{ summary.category.id }}">
+                        <td>
+                            <a href="{{ path('stijnhau_forum_category', {id: summary.category.id}) }}">{{ summary.category.name }}</a>
+                            {% if summary.category.description %}<div class="meta">{{ summary.category.description }}</div>{% endif %}
+                        </td>
+                        <td class="num">{{ summary.topicCount }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}

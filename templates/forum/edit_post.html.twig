@@ -1,0 +1,13 @@
+{% extends '@StijnhauForum/forum/layout.html.twig' %}
+{% trans_default_domain 'stijnhau_forum' %}
+
+{% block forum_title %}{{ 'forum.edit_post'|trans }} · {{ post.topic.title }}{% endblock %}
+
+{% block forum %}
+    <p class="breadcrumbs"><a href="{{ path('stijnhau_forum_index') }}">{{ 'forum.title'|trans }}</a> › <a href="{{ path('stijnhau_forum_topic', {id: post.topic.id}) }}">{{ post.topic.title }}</a></p>
+    <div class="page-head"><h1>{{ 'forum.edit_post'|trans }}</h1></div>
+    <p class="meta">{{ 'post.by'|trans({'%name%': post.author.forumDisplayName}) }}</p>
+    <section class="card forum-compose">
+        {{ include('@StijnhauForum/forum/_post_form.html.twig', {form: form, submit_label: 'forum.save'|trans}) }}
+    </section>
+{% endblock %}

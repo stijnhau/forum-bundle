@@ -1,0 +1,13 @@
+{#- Every forum admin page extends this. Override it in your app at
+    templates/bundles/StijnhauForumBundle/admin/layout.html.twig to plug it
+    into your admin layout: keep the `forum_title` and `forum_admin` blocks. -#}
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'stijnhau_forum' %}
+
+{% block title %}{% block forum_title %}{{ 'admin.title'|trans }}{% endblock %}{% endblock %}
+
+{% block body %}
+    <div class="forum-admin">
+        {% block forum_admin %}{% endblock %}
+    </div>
+{% endblock %}

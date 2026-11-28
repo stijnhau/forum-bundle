@@ -1,0 +1,32 @@
+{% trans_default_domain 'stijnhau_forum' %}
+<article class="card forum-post{{ post.removed ? ' forum-post-removed' }}" id="post-{{ post.id }}" data-forum-post="{{ post.id }}">
+    <header class="meta">
+        <strong>{{ post.author.forumDisplayName }}</strong>
+        <time datetime="{{ post.createdAt|date('c') }}">{{ post.createdAt|date('Y-m-d H:i') }}</time>
+    </header>
+    {% if post.removed %}
+        <p class="forum-post-body"><em>{{ 'post.removed_by'|trans({'%name%': post.removedBy ? post.removedBy.forumDisplayName : '?'}) }}</em></p>
+    {% else %}
+        <div class="forum-post-body rich-text">{{ post.body|raw }}</div>
+        {% if post.edited %}
+            <p class="meta forum-post-edited">{{ 'post.edited_by'|trans({'%name%': post.editedBy ? post.editedBy.forumDisplayName : '?', '%date%': post.editedAt|date('Y-m-d H:i')}) }}</p>
+        {% endif %}
+    {% endif %}
+    {% if not post.removed and (can_moderate or post.id in deletable) %}
+        <div class="forum-post-actions">
+            {% if can_moderate %}
+                <a href="{{ path('stijnhau_forum_post_edit', {id: post.id, page: page}) }}">{{ 'forum.edit'|trans }}</a>
+                <form method="post" action="{{ path('stijnhau_forum_post_remove', {id: post.id, page: page}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('forum-remove-post-' ~ post.id) }}">
+                    <button type="submit">{{ 'forum.remove'|trans }}</button>
+                </form>
+            {% endif %}
+            {% if post.id in deletable %}
+                <form method="post" action="{{ path('stijnhau_forum_post_delete', {id: post.id, page: page}) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ 'forum.confirm_delete_post'|trans }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('forum-delete-post-' ~ post.id) }}">
+                    <button type="submit">{{ 'forum.delete'|trans }}</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+</article>

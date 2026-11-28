@@ -1,0 +1,27 @@
+{% extends '@StijnhauForum/forum/layout.html.twig' %}
+{% trans_default_domain 'stijnhau_forum' %}
+
+{% block forum_title %}{{ topic.title }} · {{ 'forum.title'|trans }}{% endblock %}
+
+{% block forum %}
+    <p class="breadcrumbs"><a href="{{ path('stijnhau_forum_index') }}">{{ 'forum.title'|trans }}</a> › <a href="{{ path('stijnhau_forum_category', {id: topic.category.id}) }}">{{ topic.category.name }}</a></p>
+    <div class="page-head">
+        <h1>{{ topic.title }}</h1>
+        {% if can_delete_topic %}
+            <form method="post" action="{{ path('stijnhau_forum_topic_delete', {id: topic.id}) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ 'forum.confirm_delete_topic'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('forum-delete-topic-' ~ topic.id) }}">
+                <button type="submit">{{ 'forum.delete_topic'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% for post in posts.items %}
+        {{ include('@StijnhauForum/forum/_post.html.twig', {post: post, page: posts.page}) }}
+    {% endfor %}
+    {{ include('@StijnhauForum/forum/_pagination.html.twig', {page: posts, route: 'stijnhau_forum_topic', params: {id: topic.id}}) }}
+
+    <section class="card forum-compose" id="reply">
+        <h2>{{ 'forum.reply'|trans }}</h2>
+        {{ include('@StijnhauForum/forum/_post_form.html.twig', {form: form, submit_label: 'forum.post_reply'|trans}) }}
+    </section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% trans_default_domain 'stijnhau_forum' %}
+{% if page.totalPages > 1 %}
+    <nav class="forum-pagination" aria-label="{{ 'pagination.label'|trans }}">
+        {% if page.page > 1 %}<a href="{{ path(route, params|merge({page: page.page - 1})) }}" rel="prev">{{ 'pagination.previous'|trans }}</a>{% endif %}
+        <span>{{ 'pagination.position'|trans({'%page%': page.page, '%pages%': page.totalPages}) }}</span>
+        {% if page.page < page.totalPages %}<a href="{{ path(route, params|merge({page: page.page + 1})) }}" rel="next">{{ 'pagination.next'|trans }}</a>{% endif %}
+    </nav>
+{% endif %}

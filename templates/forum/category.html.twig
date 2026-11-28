@@ -1,0 +1,34 @@
+{% extends '@StijnhauForum/forum/layout.html.twig' %}
+{% trans_default_domain 'stijnhau_forum' %}
+
+{% block forum_title %}{{ category.name }} · {{ 'forum.title'|trans }}{% endblock %}
+
+{% block forum %}
+    <p class="breadcrumbs"><a href="{{ path('stijnhau_forum_index') }}">{{ 'forum.title'|trans }}</a></p>
+    <div class="page-head">
+        <h1>{{ category.name }}</h1>
+        <a href="{{ path('stijnhau_forum_topic_new', {id: category.id}) }}">+ {{ 'forum.new_topic'|trans }}</a>
+    </div>
+    {% if category.description %}<p class="meta">{{ category.description }}</p>{% endif %}
+
+    {% if topics.items is empty %}
+        <p class="empty">{{ 'forum.no_topics'|trans }}</p>
+    {% else %}
+        <section class="card">
+            <table class="forum-topics">
+                <thead><tr><th>{{ 'forum.topic'|trans }}</th><th>{{ 'forum.author'|trans }}</th><th class="num">{{ 'forum.replies'|trans }}</th><th>{{ 'forum.last_activity'|trans }}</th></tr></thead>
+                <tbody>
+                {% for summary in topics.items %}
+                    <tr data-forum-topic="{{ summary.topic.id }}">
+                        <td><a href="{{ path('stijnhau_forum_topic', {id: summary.topic.id}) }}">{{ summary.topic.title }}</a></td>
+                        <td>{{ summary.topic.author.forumDisplayName }}</td>
+                        <td class="num">{{ summary.replyCount }}</td>
+                        <td><time datetime="{{ summary.topic.updatedAt|date('c') }}">{{ summary.topic.updatedAt|date('Y-m-d H:i') }}</time></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </section>
+        {{ include('@StijnhauForum/forum/_pagination.html.twig', {page: topics, route: 'stijnhau_forum_category', params: {id: category.id}}) }}
+    {% endif %}
+{% endblock %}

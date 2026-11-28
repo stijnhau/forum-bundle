@@ -1,0 +1,54 @@
+{% extends '@StijnhauForum/admin/layout.html.twig' %}
+{% trans_default_domain 'stijnhau_forum' %}
+
+{% block forum_admin %}
+    <div class="page-head"><h1>{{ 'admin.title'|trans }}</h1></div>
+
+    <section class="card">
+        {% if categories is empty %}
+            <p class="empty">{{ 'forum.no_categories'|trans }}</p>
+        {% else %}
+            <div class="table-scroll">
+            <table class="forum-admin-categories">
+                <thead><tr><th>{{ 'form.name'|trans }}</th><th>{{ 'form.description'|trans }}</th><th class="num">{{ 'form.position'|trans }}</th><th class="num">{{ 'forum.topics'|trans }}</th><th></th></tr></thead>
+                <tbody>
+                {% for summary in categories %}
+                    {% set category = summary.category %}
+                    <tr data-forum-category="{{ category.id }}">
+                        <td><a href="{{ path('stijnhau_forum_admin_category_edit', {id: category.id}) }}">{{ category.name }}</a></td>
+                        <td>{{ category.description }}</td>
+                        <td class="num">{{ category.position }}</td>
+                        <td class="num">{{ summary.topicCount }}</td>
+                        <td class="forum-admin-actions">
+                            {% for direction in ['up', 'down'] %}
+                                {% if (direction == 'up' and not loop.parent.loop.first) or (direction == 'down' and not loop.parent.loop.last) %}
+                                    <form method="post" action="{{ path('stijnhau_forum_admin_category_move', {id: category.id, direction: direction}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('forum-category-' ~ category.id) }}">
+                                        <button type="submit" aria-label="{{ ('admin.move_' ~ direction)|trans({'%name%': category.name}) }}">{{ direction == 'up' ? '↑' : '↓' }}</button>
+                                    </form>
+                                {% endif %}
+                            {% endfor %}
+                            {% if summary.topicCount == 0 %}
+                                <form method="post" action="{{ path('stijnhau_forum_admin_category_delete', {id: category.id}) }}" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ 'admin.confirm_delete'|trans({'%name%': category.name}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('forum-category-' ~ category.id) }}">
+                                    <button type="submit">{{ 'forum.delete'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>{{ 'admin.new_category'|trans }}</h2>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_rest(form) }}
+            <button type="submit">{{ 'admin.create'|trans }}</button>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

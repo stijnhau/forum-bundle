@@ -1,0 +1,66 @@
+error:
+  empty_fields: 'Remplissez tous les champs.'
+  too_long: "C'est trop long."
+  category_not_found: "Cette catégorie n'existe pas."
+  category_has_topics: "Seules les catégories vides peuvent être supprimées. Supprimez d'abord ses sujets."
+  category_name_taken: 'Une catégorie porte déjà ce nom.'
+  not_allowed: "Vous n'avez pas le droit de faire cela."
+  post_removed: 'Ce message a été retiré.'
+  posting_too_fast: 'Vous publiez trop vite. Réessayez dans quelques minutes.'
+  muted: 'Vous êtes réduit au silence et ne pouvez pas publier pour le moment.'
+  delete_topic_instead: "Le message d'ouverture ne peut pas être supprimé seul - supprimez le sujet."
+post:
+  by: 'Publié par %name%'
+  removed_by: 'Retiré par %name%'
+  edited_by: 'Modifié par %name% le %date%'
+flash:
+  topic_created: 'Sujet créé.'
+  reply_posted: 'Réponse publiée.'
+  topic_deleted: 'Sujet supprimé.'
+  post_deleted: 'Réponse supprimée.'
+  post_removed: 'Message retiré.'
+  post_edited: 'Message modifié.'
+  category_created: 'Catégorie créée.'
+  category_updated: 'Catégorie enregistrée.'
+  category_deleted: 'Catégorie supprimée.'
+forum:
+  title: 'Forum'
+  category: 'Catégorie'
+  topic: 'Sujet'
+  topics: 'Sujets'
+  author: 'Lancé par'
+  replies: 'Réponses'
+  last_activity: 'Dernière activité'
+  no_categories: "Il n'y a pas encore de catégories."
+  no_topics: 'Aucun sujet pour le moment - lancez le premier.'
+  new_topic: 'Nouveau sujet'
+  post_topic: 'Créer le sujet'
+  reply: 'Répondre'
+  post_reply: 'Publier la réponse'
+  edit: 'Modifier'
+  edit_post: 'Modifier le message'
+  save: 'Enregistrer'
+  remove: 'Retirer'
+  delete: 'Supprimer'
+  delete_topic: 'Supprimer le sujet'
+  confirm_delete_topic: 'Supprimer ce sujet et toutes ses réponses ?'
+  confirm_delete_post: 'Supprimer cette réponse ?'
+form:
+  title: 'Titre'
+  body: 'Message'
+  name: 'Nom'
+  description: 'Description'
+  position: 'Position'
+  position_help: 'Plus bas passe en premier. Laissez vide pour la mettre en dernier.'
+admin:
+  title: 'Catégories du forum'
+  new_category: 'Nouvelle catégorie'
+  create: 'Créer'
+  move_up: 'Monter %name%'
+  move_down: 'Descendre %name%'
+  confirm_delete: 'Supprimer la catégorie %name% ?'
+pagination:
+  label: 'Pages'
+  previous: 'Précédente'
+  next: 'Suivante'
+  position: 'Page %page% sur %pages%'

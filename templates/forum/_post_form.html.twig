@@ -1,0 +1,7 @@
+{% trans_default_domain 'stijnhau_forum' %}
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+    {% if form.title is defined %}{{ form_row(form.title) }}{% endif %}
+    {{ form_row(form.body) }}
+    <button type="submit">{{ submit_label }}</button>
+{{ form_end(form) }}
