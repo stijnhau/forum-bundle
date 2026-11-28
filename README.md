@@ -20,16 +20,8 @@ on top of `Forum`, `CategoryAdmin` and `ForumReader`.
 
 ## Install
 
-The repo is private, so Composer needs read access to it (an SSH key locally,
-or a GitHub token in CI and Docker builds; see "Private repo access" below).
-
-```json
-"repositories": [
-    { "type": "vcs", "url": "https://github.com/stijnhau/forum-bundle.git" }
-],
-"require": {
-    "stijnhau/forum-bundle": "^0.1"
-}
+```sh
+composer require stijnhau/forum-bundle
 ```
 
 Register `Stijnhau\ForumBundle\StijnhauForumBundle::class => ['all' => true]` in `config/bundles.php`.
@@ -116,17 +108,13 @@ require `ui.admin_role`. To plug the pages into your layout, override
 same way. The body field carries `data-forum-editor` for hooking up a rich-text
 editor. Without JavaScript, plain text is turned into paragraphs.
 
-## Private repo access
-
-- **Locally**: Composer clones the repo over SSH or HTTPS with your git credentials,
-  or run `composer config --global github-oauth.github.com "$(gh auth token)"`.
-- **CI / Docker builds**: set `COMPOSER_AUTH='{"github-oauth":{"github.com":"<token>"}}'`
-  using a fine-grained token with *Contents: read* on this repo. The apps' workflows
-  read it from the `FORUM_BUNDLE_TOKEN` secret.
-
 ## Development
 
 ```sh
 composer install
 vendor/bin/phpunit
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
