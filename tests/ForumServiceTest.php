@@ -65,6 +65,11 @@ final class ForumServiceTest extends ForumTestCase
         self::assertSame(2, $last->totalPages);
         self::assertSame(['reply 3', 'reply 4'], array_map(static fn (ForumPost $p) => $p->getBody(), $last->items));
 
+        $replies = $this->reader()->repliesPage($topic, 2);
+        self::assertSame(2, $replies->totalPages);
+        self::assertSame(4, $replies->totalItems);
+        self::assertSame(['reply 4'], array_map(static fn (ForumPost $p) => $p->getBody(), $replies->items));
+
         $summary = $this->reader()->topicsPage($topic->getCategory(), 1)->items[0];
         self::assertSame(4, $summary->replyCount);
     }

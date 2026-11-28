@@ -184,6 +184,26 @@ final class ForumReader
         return new Page($posts, $page, Page::lastPage($total, $this->perPage), $total);
     }
 
+    /**
+     * The replies only - everything after the opening post - for pages that
+     * show the opening post on its own above every page of replies.
+     *
+     * @return Page<AbstractForumPost>
+     */
+    public function repliesPage(AbstractForumTopic $topic, int $requestedPage): Page
+    {
+        $total = max(0, $this->countPosts($topic) - 1);
+        $page = Page::clamp($requestedPage, $total, $this->perPage);
+
+        $replies = $this->postsQuery($topic)
+            ->setFirstResult(($page - 1) * $this->perPage + 1)
+            ->setMaxResults($this->perPage)
+            ->getQuery()
+            ->getResult();
+
+        return new Page($replies, $page, Page::lastPage($total, $this->perPage), $total);
+    }
+
     public function lastPage(AbstractForumTopic $topic): int
     {
         return Page::lastPage($this->countPosts($topic), $this->perPage);
