@@ -43,6 +43,33 @@ final class ForumServiceTest extends ForumTestCase
         self::assertSame(0, $this->reader()->countTopics($category));
     }
 
+    public function testPostingTooFastIsRefusedPerUserButRefusedPostsDoNotCount(): void
+    {
+        [$alice, $bob, $category] = [$this->user('alice'), $this->user('bob'), $this->category()];
+        $guard = $this->service(PostingGuard::class);
+
+        $guard->muted = ['alice'];
+        for ($i = 0; $i < 25; ++$i) {
+            try {
+                $this->forum()->startTopic($alice, $category, 'Muted', '<p>x</p>');
+                self::fail('Expected a refusal.');
+            } catch (ForumException $e) {
+                self::assertSame('error.muted', $e->getKey());
+            }
+        }
+        $guard->muted = [];
+
+        // Topics and replies share the 20 in TestKernel.
+        $topic = $this->forum()->startTopic($alice, $category, 'Hello', '<p>x</p>');
+        for ($i = 1; $i < 20; ++$i) {
+            $this->forum()->reply($alice, $topic, '<p>x</p>');
+        }
+        $this->forum()->reply($bob, $topic, '<p>x</p>');
+
+        $this->expectExceptionObject(ForumException::postingTooFast());
+        $this->forum()->reply($alice, $topic, '<p>x</p>');
+    }
+
     public function testPostingGuardsCanRefuse(): void
     {
         $this->service(PostingGuard::class)->muted = ['mallory'];

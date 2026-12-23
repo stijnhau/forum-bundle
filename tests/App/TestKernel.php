@@ -16,6 +16,7 @@ use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Kernel;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 final class TestKernel extends Kernel
@@ -58,6 +59,7 @@ final class TestKernel extends Kernel
             'translator' => ['default_path' => __DIR__.'/translations', 'fallbacks' => ['en']],
             'default_locale' => 'en',
             'router' => ['utf8' => true],
+            'rate_limiter' => ['posting' => ['policy' => 'fixed_window', 'limit' => 20, 'interval' => '1 hour', 'lock_factory' => null, 'storage_service' => InMemoryStorage::class]],
         ]);
         $container->extension('doctrine', [
             'dbal' => ['url' => 'sqlite:///:memory:'],
@@ -83,10 +85,12 @@ final class TestKernel extends Kernel
             'topic_class' => ForumTopic::class,
             'post_class' => ForumPost::class,
             'per_page' => 3,
+            'limiter' => 'posting',
             'ui' => ['enabled' => true],
         ]);
         $container->services()
-            ->set(PostingGuard::class)->public()->autoconfigure();
+            ->set(PostingGuard::class)->public()->autoconfigure()
+            ->set(InMemoryStorage::class);
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

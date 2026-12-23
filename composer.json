@@ -23,12 +23,14 @@
         "symfony/css-selector": "^8.1",
         "symfony/event-dispatcher": "^8.1",
         "symfony/form": "^8.1",
+        "symfony/rate-limiter": "^8.1",
         "symfony/security-bundle": "^8.1",
         "symfony/translation": "^8.1",
         "symfony/twig-bundle": "^8.1",
         "symfony/yaml": "^8.1"
     },
     "suggest": {
+        "symfony/rate-limiter": "To limit how often a user may post (stijnhau_forum.limiter)",
         "symfony/twig-bundle": "For the ready-made server-rendered forum and admin pages (stijnhau_forum.ui)",
         "symfony/form": "For the ready-made server-rendered forum and admin pages (stijnhau_forum.ui)",
         "symfony/security-bundle": "For the ready-made server-rendered forum and admin pages (stijnhau_forum.ui)"

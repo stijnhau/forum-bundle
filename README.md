@@ -53,6 +53,7 @@ Register `Stijnhau\ForumBundle\StijnhauForumBundle::class => ['all' => true]` in
        body_max_length: 4000              # sanitized HTML length
        authors_may_delete: false          # may authors delete their own topics/replies?
        category_description_required: true
+       limiter: ~                         # see Rate limit; default: none
        ui:
            enabled: false                 # the Twig pages below
            admin_role: ROLE_ADMIN
@@ -61,10 +62,30 @@ Register `Stijnhau\ForumBundle\StijnhauForumBundle::class => ['all' => true]` in
 4. `bin/console make:migration`. The bundle ships no migrations; the schema
    belongs to the app.
 
+## Rate limit
+
+Name a `framework.rate_limiter` to limit how often each user may post. Topics and
+replies share it:
+
+```yaml
+# config/packages/rate_limiter.yaml
+framework:
+    rate_limiter:
+        forum_post: { policy: sliding_window, limit: 10, interval: '10 minutes' }
+
+# config/packages/stijnhau_forum.yaml
+stijnhau_forum:
+    limiter: forum_post
+```
+
+Posting too fast throws `ForumException::postingTooFast()` (`error.posting_too_fast`).
+The limit is checked after your own guards, so a post they refuse doesn't count.
+Needs `symfony/rate-limiter`.
+
 ## Hooks
 
-- **Who may post**: implement `Security\PostingGuardInterface` (mutes, bans,
-  rate limits). Every implementation is picked up automatically and runs before
+- **Who may post**: implement `Security\PostingGuardInterface` (mutes, bans).
+  Every implementation is picked up automatically and runs before
   each new topic and reply. Throw to refuse.
 - **Private sub-forums**: if the category table also holds private categories
   (an alliance's own, say), implement `Scope\ForumScopeInterface` and alias it:

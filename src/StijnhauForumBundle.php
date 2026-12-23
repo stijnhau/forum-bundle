@@ -17,6 +17,7 @@ use Stijnhau\ForumBundle\Scope\AllCategoriesArePublic;
 use Stijnhau\ForumBundle\Scope\ForumScopeInterface;
 use Stijnhau\ForumBundle\Security\ForumPermissions;
 use Stijnhau\ForumBundle\Security\PostingGuardInterface;
+use Stijnhau\ForumBundle\Security\RateLimitPostingGuard;
 use Stijnhau\ForumBundle\Service\CategoryAdmin;
 use Stijnhau\ForumBundle\Service\ContentPolicy;
 use Stijnhau\ForumBundle\Service\Forum;
@@ -40,6 +41,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  *     body_max_length: 4000
  *     authors_may_delete: false
  *     category_description_required: true
+ *     limiter: ~             # a framework.rate_limiter name: topics and replies per user
  *     ui:
  *         enabled: false     # the server-rendered pages (Twig + Form + Security)
  *         admin_role: ROLE_ADMIN
@@ -60,6 +62,7 @@ final class StijnhauForumBundle extends AbstractBundle
                 ->integerNode('body_max_length')->defaultValue(4000)->min(1)->end()
                 ->booleanNode('authors_may_delete')->defaultFalse()->end()
                 ->booleanNode('category_description_required')->defaultTrue()->end()
+                ->scalarNode('limiter')->defaultNull()->end()
                 ->arrayNode('ui')
                     ->canBeEnabled()
                     ->children()
@@ -129,6 +132,12 @@ final class StijnhauForumBundle extends AbstractBundle
                 $config['post_class'],
                 $config['per_page'],
             ]);
+
+        if (null !== $config['limiter']) {
+            $services->set(RateLimitPostingGuard::class)
+                ->args([service('limiter.'.$config['limiter'])])
+                ->tag('stijnhau_forum.posting_guard', ['priority' => -200]);
+        }
 
         $services->set(Forum::class)
             ->args([
