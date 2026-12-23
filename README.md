@@ -51,6 +51,7 @@ Register `Stijnhau\ForumBundle\StijnhauForumBundle::class => ['all' => true]` in
        post_class: App\Entity\ForumPost
        per_page: 20                       # posts/topics per page
        body_max_length: 4000              # sanitized HTML length
+       sanitizer: ~                       # an HtmlSanitizerInterface service id; default: safe elements
        authors_may_delete: false          # may authors delete their own topics/replies?
        category_description_required: true
        limiter: ~                         # see Rate limit; default: none

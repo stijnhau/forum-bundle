@@ -39,6 +39,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  *     post_class: App\Entity\ForumPost          # extends AbstractForumPost
  *     per_page: 20
  *     body_max_length: 4000
+ *     sanitizer: ~           # an HtmlSanitizerInterface service id; default: safe elements
  *     authors_may_delete: false
  *     category_description_required: true
  *     limiter: ~             # a framework.rate_limiter name: topics and replies per user
@@ -60,6 +61,7 @@ final class StijnhauForumBundle extends AbstractBundle
                 ->scalarNode('post_class')->isRequired()->cannotBeEmpty()->end()
                 ->integerNode('per_page')->defaultValue(20)->min(1)->end()
                 ->integerNode('body_max_length')->defaultValue(4000)->min(1)->end()
+                ->scalarNode('sanitizer')->defaultNull()->end()
                 ->booleanNode('authors_may_delete')->defaultFalse()->end()
                 ->booleanNode('category_description_required')->defaultTrue()->end()
                 ->scalarNode('limiter')->defaultNull()->end()
@@ -115,7 +117,8 @@ final class StijnhauForumBundle extends AbstractBundle
         $services->set(AllCategoriesArePublic::class);
         $services->alias(ForumScopeInterface::class, AllCategoriesArePublic::class);
 
-        $services->set(RichTextSanitizer::class);
+        $services->set(RichTextSanitizer::class)
+            ->args([null !== $config['sanitizer'] ? service($config['sanitizer']) : null]);
 
         $services->set(ContentPolicy::class)
             ->args([service(RichTextSanitizer::class), $config['body_max_length']]);

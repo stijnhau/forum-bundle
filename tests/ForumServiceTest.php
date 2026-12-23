@@ -27,6 +27,13 @@ final class ForumServiceTest extends ForumTestCase
         self::assertSame($alice, $opening->getAuthor());
     }
 
+    public function testTheAppsOwnSanitizerIsUsed(): void
+    {
+        $topic = $this->forum()->startTopic($this->user('alice'), $this->category(), 'Hello', '<p>Hi<img src="https://example.com/x.png"></p>');
+
+        self::assertSame('<p>Hi</p>', $this->reader()->openingPost($topic)?->getBody());
+    }
+
     public function testEmptyOrTooLongInputIsRefused(): void
     {
         $alice = $this->user('alice');

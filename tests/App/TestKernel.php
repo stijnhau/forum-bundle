@@ -59,6 +59,7 @@ final class TestKernel extends Kernel
             'translator' => ['default_path' => __DIR__.'/translations', 'fallbacks' => ['en']],
             'default_locale' => 'en',
             'router' => ['utf8' => true],
+            'html_sanitizer' => ['sanitizers' => ['forum' => ['allow_safe_elements' => true, 'drop_elements' => ['img']]]],
             'rate_limiter' => ['posting' => ['policy' => 'fixed_window', 'limit' => 20, 'interval' => '1 hour', 'lock_factory' => null, 'storage_service' => InMemoryStorage::class]],
         ]);
         $container->extension('doctrine', [
@@ -86,6 +87,7 @@ final class TestKernel extends Kernel
             'post_class' => ForumPost::class,
             'per_page' => 3,
             'limiter' => 'posting',
+            'sanitizer' => 'html_sanitizer.sanitizer.forum',
             'ui' => ['enabled' => true],
         ]);
         $container->services()
